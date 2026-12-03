@@ -1,4 +1,4 @@
-FROM ubuntu:24.04 AS base
+FROM ubuntu:25.10 AS base
 RUN apt-get update \
     && apt-get install -y tesseract-ocr php-cli php-imagick \
     && rm -rf /var/lib/apt/lists/*
