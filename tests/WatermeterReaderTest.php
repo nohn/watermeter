@@ -48,4 +48,91 @@ class WatermeterReaderTest extends TestCase
         $this->assertEquals(array(), $reader->getErrors());
         $this->assertFalse($reader->hasErrors());
     }
+
+    /**
+     * @covers \nohn\Watermeter\Reader::readDigits
+     * @covers \nohn\Watermeter\Reader::getReadout
+     * @covers \nohn\Watermeter\Reader::getValue
+     * @covers \nohn\Watermeter\Reader::getErrors
+     * @covers \nohn\Watermeter\Reader::hasErrors
+     */
+    public function testReadoutPostDecimalDigitsWithLeadingZeros(): void
+    {
+        $config = array(
+            'sourceImage' => __DIR__ . '/data/variants/8-decimal-digits.jpg',
+            'sourceImageRotate' => 1,
+            'sourceImageCropSizeX' => 750,
+            'sourceImageCropSizeY' => 550,
+            'sourceImageCropStartX' => 800,
+            'sourceImageCropStartY' => 400,
+            'sourceImageBrightness' => 30,
+            'sourceImageContrast' => 50,
+            'logging' => false,
+            'postprocessing' => false,
+            'digitDecolorization' => true,
+            'digitalDigits' => array(
+                1 => array('x' => 30, 'y' => 85, 'width' => 40, 'height' => 80),
+                2 => array('x' => 95, 'y' => 85, 'width' => 40, 'height' => 80),
+                3 => array('x' => 160, 'y' => 85, 'width' => 40, 'height' => 80),
+                4 => array('x' => 230, 'y' => 85, 'width' => 40, 'height' => 80),
+                5 => array('x' => 300, 'y' => 85, 'width' => 40, 'height' => 80),
+            ),
+            'postDecimalDigits' => array(
+                1 => array('x' => 30, 'y' => 85, 'width' => 40, 'height' => 80),
+                2 => array('x' => 95, 'y' => 85, 'width' => 40, 'height' => 80),
+                3 => array('x' => 160, 'y' => 85, 'width' => 40, 'height' => 80),
+            ),
+            'maxThreshold' => 1.0,
+        );
+
+        $reader = new Reader(false, $config, 206.001);
+        $this->assertEquals(206.002, $reader->getReadout());
+        $this->assertEquals(206.002, $reader->getValue());
+        $this->assertFalse($reader->hasErrors());
+        $this->assertEquals(array(), $reader->getErrors());
+    }
+
+    /**
+     * @covers \nohn\Watermeter\Reader::readDigits
+     * @covers \nohn\Watermeter\Reader::getReadout
+     * @covers \nohn\Watermeter\Reader::getValue
+     * @covers \nohn\Watermeter\Reader::getErrors
+     * @covers \nohn\Watermeter\Reader::hasErrors
+     */
+    public function testReadoutPostDecimalDigitsOcrFailingUsesDecimalLastValue(): void
+    {
+        $config = array(
+            'sourceImage' => __DIR__ . '/data/variants/8-decimal-digits.jpg',
+            'sourceImageRotate' => 1,
+            'sourceImageCropSizeX' => 750,
+            'sourceImageCropSizeY' => 550,
+            'sourceImageCropStartX' => 800,
+            'sourceImageCropStartY' => 400,
+            'sourceImageBrightness' => 30,
+            'sourceImageContrast' => 50,
+            'logging' => false,
+            'postprocessing' => false,
+            'digitDecolorization' => true,
+            'digitalDigits' => array(
+                1 => array('x' => 30, 'y' => 85, 'width' => 40, 'height' => 80),
+                2 => array('x' => 95, 'y' => 85, 'width' => 40, 'height' => 80),
+                3 => array('x' => 160, 'y' => 85, 'width' => 40, 'height' => 80),
+                4 => array('x' => 230, 'y' => 85, 'width' => 40, 'height' => 80),
+                5 => array('x' => 300, 'y' => 85, 'width' => 40, 'height' => 80),
+            ),
+            'postDecimalDigits' => array(
+                1 => array('x' => 0, 'y' => 0, 'width' => 1, 'height' => 1),
+                2 => array('x' => 0, 'y' => 0, 'width' => 1, 'height' => 1),
+                3 => array('x' => 0, 'y' => 0, 'width' => 1, 'height' => 1),
+            ),
+            'maxThreshold' => 1.0,
+        );
+
+        $reader = new Reader(false, $config, 206.032);
+        $this->assertEquals(206.032, $reader->getReadout());
+        $this->assertTrue($reader->hasErrors());
+        $errors = $reader->getErrors();
+        $this->assertArrayHasKey('readDigits(true) : !is_numeric()', $errors);
+        $this->assertEquals('Could not interpret "". Using last known value 032', $errors['readDigits(true) : !is_numeric()']);
+    }
 }
