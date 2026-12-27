@@ -85,7 +85,7 @@ class Reader extends Watermeter
     /**
      * @param bool $post_decimal
      */
-    private function readDigits($post_decimal = false): int
+    private function readDigits($post_decimal = false): string
     {
         $digitalSourceImage = clone $this->sourceImage;
         $targetImage = new Imagick();
@@ -158,14 +158,26 @@ class Reader extends Watermeter
         }
 
         if (is_numeric($numberDigital)) {
-            $numberRead = (int)$numberDigital;
+            if ($post_decimal) {
+                $numberRead = $numberDigital;
+            } else {
+                $numberRead = (string)(int)$numberDigital;
+            }
         } else {
-            # FIXXME
-            $numberRead = (int)$this->lastValue;
+            if ($post_decimal) {
+                $parts = explode('.', (string)$this->lastValue);
+                $dec = $parts[1] ?? '';
+                $count = count($digits_to_read);
+                $numberRead = $count > 0 ? str_pad(substr($dec, 0, $count), $count, '0', STR_PAD_RIGHT) : '';
+                $errorKey = 'readDigits(true) : !is_numeric()';
+            } else {
+                $numberRead = (string)(int)$this->lastValue;
+                $errorKey = 'readDigits() : !is_numeric()';
+            }
             if ($this->debug) {
                 echo 'Choosing last value ' . $numberRead . '<br>';
             }
-            $this->errors['readDigits() : !is_numeric()'] = 'Could not interpret "' . (string)$numberDigital . '". Using last known value ' . (int)$this->lastValue;
+            $this->errors[$errorKey] = 'Could not interpret "' . (string)$numberDigital . '". Using last known value ' . $numberRead;
             $this->hasErrors = true;
         }
         if ($this->debug) {
