@@ -128,7 +128,8 @@ class Reader extends Watermeter
             $numberDigitalImage->equalizeImage();
         }
         if (isset($this->config['digitalDigitsInversion']) && $this->config['digitalDigitsInversion']) {
-            $numberDigitalImage->negateImage(false);
+            // ImageMagick 7 also inverts alpha by default, making opaque digits transparent.
+            $numberDigitalImage->negateImage(false, Imagick::CHANNEL_RED | Imagick::CHANNEL_GREEN | Imagick::CHANNEL_BLUE);
         }
         $numberDigitalImage->setImageFormat("png");
         $numberDigitalImage->borderImage('white', 10, 10);
