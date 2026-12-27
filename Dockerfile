@@ -3,9 +3,10 @@ RUN apt-get update \
     && apt-get install -y tesseract-ocr php-cli php-imagick \
     && rm -rf /var/lib/apt/lists/*
 
-FROM base AS build
+# Composer produces portable PHP files. Run it natively even for ARM images.
+FROM --platform=$BUILDPLATFORM ubuntu:24.04 AS build
 RUN apt-get update \
-    && apt-get install -y unzip php-xml php-mbstring composer \
+    && apt-get install -y tesseract-ocr php-cli php-imagick unzip php-xml php-mbstring composer \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /usr/src/watermeter
 
@@ -14,17 +15,15 @@ RUN mkdir -p log/debug log/error tmp \
     && chmod -R 777 log tmp
 
 COPY composer.json ./
+
+FROM build AS test
+RUN apt-get update && apt-get install -y php-xdebug && rm -rf /var/lib/apt/lists/*
+ARG DEPENDENCY_DATE
+RUN composer install --no-ansi --no-interaction --no-progress --no-cache
 COPY classes/ ./classes/
 COPY public/ ./public/
 COPY src/ ./src/
 COPY LICENSE README.md ./
-
-FROM build AS test
-RUN composer install --no-ansi --no-interaction --no-progress --no-cache
-# Install xdebug
-RUN apt-get update && apt-get install -y php-xdebug && rm -rf /var/lib/apt/lists/*
-# Copy current source again to ensure it's not cached from build stage if it was already existing
-COPY classes/ ./classes/
 COPY tests/ ./tests/
 # Run Static Analysis
 RUN vendor/bin/phpstan analyse --no-progress src classes
@@ -32,7 +31,10 @@ RUN vendor/bin/phpstan analyse --no-progress src classes
 RUN XDEBUG_MODE=coverage vendor/bin/phpunit tests
 
 FROM build AS production-dependencies
-RUN composer install --no-dev --optimize-autoloader --no-ansi --no-interaction --no-progress --no-cache
+ARG DEPENDENCY_DATE
+RUN composer install --no-dev --no-autoloader --no-ansi --no-interaction --no-progress --no-cache
+COPY classes/ ./classes/
+RUN composer dump-autoload --no-dev --optimize
 
 FROM base AS final
 WORKDIR /usr/src/watermeter
