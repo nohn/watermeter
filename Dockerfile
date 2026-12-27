@@ -1,5 +1,7 @@
 FROM ubuntu:24.04 AS base
+ENV DEBIAN_FRONTEND=noninteractive
 RUN apt-get update \
+    && apt-get upgrade -y \
     && apt-get install -y tesseract-ocr php-cli php-imagick \
     && rm -rf /var/lib/apt/lists/*
 

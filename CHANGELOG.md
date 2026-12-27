@@ -1,5 +1,6 @@
 # 2027-XX-XX v1.4.x
 - Improve Github Actions build speed
+- Auto rebuild container images on fixed CVEs in base image
 
 # 2026-12-27 v1.4.4
 - migrate build to podman
