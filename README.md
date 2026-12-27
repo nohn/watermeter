@@ -86,7 +86,7 @@ To contribute an example in a pull request:
 OCR fine tuning depends on the specific tesseract version. It is therefore recommended to run the tests in a container with the same tesseract version as the one used in production:
 
 ```
-podman build . --target dev --no-cache
+podman build . --target test --no-cache
 ```
 
 ### Running tests locally
