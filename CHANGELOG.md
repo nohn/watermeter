@@ -1,6 +1,7 @@
 # 2026-XX-XX v1.4.x
 - migrate build to podman
 - migrate tests to DataProvider
+- Fix #100 - Decimal digits are not handled correctly with leading zeros
 
 # 2026-11-19 v1.4.3
 - fix contrast in light mode config preview
