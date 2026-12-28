@@ -11,13 +11,19 @@ def version_key(value):
     return tuple(map(int, value.split(".")))
 
 
-def update(config, version):
+def current_version(config):
     (current,) = re.findall(r'^version: "([^"]+)"$', config, re.MULTILINE)
-    if version_key(version) <= version_key(current):
+    return version_key(current)
+
+
+def update(config, version, pending=None):
+    target = version_key(version)
+    if target <= current_version(config) or (pending and target < current_version(pending)):
         return config
     return re.sub(r'^version: .*$', f'version: "{version}"', config, flags=re.MULTILINE)
 
 
 if __name__ == "__main__":
+    pending = Path(sys.argv[2]).read_text() if len(sys.argv) == 3 else None
     path = Path("config.yml")
-    path.write_text(update(path.read_text(), sys.argv[1]))
+    path.write_text(update(path.read_text(), sys.argv[1], pending))

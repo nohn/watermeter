@@ -1,4 +1,4 @@
-# 2026-12-28 v1.4.7
+# 2026-12-28 v1.4.8
 - Bump HA addon version on upstream version release
 
 # 2026-12-28 v1.4.6
