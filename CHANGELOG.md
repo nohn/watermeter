@@ -2,6 +2,8 @@
 - Improve Github Actions build speed
 - Auto rebuild container images on fixed CVEs in base image
 - Fix: ImageMagick 7 also inverts alpha by default, making opaque digits transparent.
+- CI: Add test for Sensus 620 meters
+- CI: Push images to GHCR as well
 
 # 2026-12-27 v1.4.4
 - migrate build to podman
