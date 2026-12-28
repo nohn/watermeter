@@ -22,6 +22,7 @@ FROM build AS test
 RUN apt-get update && apt-get install -y php-xdebug && rm -rf /var/lib/apt/lists/*
 ARG DEPENDENCY_DATE
 RUN composer install --no-ansi --no-interaction --no-progress --no-cache
+RUN composer audit --locked
 COPY classes/ ./classes/
 COPY public/ ./public/
 COPY src/ ./src/
@@ -35,6 +36,7 @@ RUN XDEBUG_MODE=coverage vendor/bin/phpunit tests
 FROM build AS production-dependencies
 ARG DEPENDENCY_DATE
 RUN composer install --no-dev --no-autoloader --no-ansi --no-interaction --no-progress --no-cache
+RUN composer audit --locked --no-dev
 COPY classes/ ./classes/
 RUN composer dump-autoload --no-dev --optimize
 
