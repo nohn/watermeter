@@ -1616,6 +1616,41 @@ class WatermeterReaderVariantTest extends TestCase
                     'allowDecreasing' => true,
                 ),
             ),
+        // Issue #98: the rollers show 00000.182 and the pointer is between 8 and 9. The pointer has such a strange format, that I don't want to support it now
+        'sensus620' => array(
+            'lastValue' => 0.181,
+            // The pointer has such a strange format, that I don't want to support it now
+            'expectedReadout' => 0.182,
+            // The pointer has such a strange format, that I don't want to support it now
+            'expectedValue' => 0.182,
+            'hasErrors' => false,
+            'expectedErrors' => array(),
+            'config' => array(
+                'logging' => false,
+                'sourceImage' => __DIR__ . '/data/variants/sensus620.jpg',
+                // Preserve the contrast between the light digits and the red rollers.
+                'digitDecolorization' => false,
+                'digitalDigitsInversion' => true,
+                'postprocessing' => false,
+                'digitalDigits' => array(
+                    1 => array('x' => 139, 'y' => 239, 'width' => 30, 'height' => 39),
+                    2 => array('x' => 184, 'y' => 239, 'width' => 30, 'height' => 39),
+                    3 => array('x' => 230, 'y' => 239, 'width' => 30, 'height' => 39),
+                    4 => array('x' => 275, 'y' => 239, 'width' => 30, 'height' => 39),
+                    5 => array('x' => 320, 'y' => 239, 'width' => 30, 'height' => 39),
+                ),
+                'postDecimalDigits' => array(
+                    1 => array('x' => 367, 'y' => 236, 'width' => 25, 'height' => 41),
+                    2 => array('x' => 402, 'y' => 236, 'width' => 25, 'height' => 41),
+                    3 => array('x' => 440, 'y' => 238, 'width' => 25, 'height' => 41),
+                ),
+// The pointer has such a strange format, that I don't want to support it now
+//                'analogGauges' => array(
+//                    1 => array('x' => 322, 'y' => 446, 'width' => 138, 'height' => 138),
+//                ),
+            ),
+        ),
+
     );
 
     public static function variants(): iterable
