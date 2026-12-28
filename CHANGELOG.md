@@ -1,3 +1,6 @@
+# 202x-xx-xx v1.4.7
+- Bump HA addon version on upstream version release
+
 # 2026-12-28 v1.4.6
 - Merge @aitrus22 Home Assistant Addon configuration persistence
 - Tag version builds on GHRC and Docker Hub

@@ -9,6 +9,24 @@ script = runpy.run_path(str(Path(__file__).with_name("image-tags.py")))
 plan = script["plan"]
 
 
+update = runpy.run_path(str(Path(__file__).with_name("update-addon.py")))["update"]
+
+
+class AddonTest(unittest.TestCase):
+    def test_published_versions(self):
+        config = 'version: "1.4.9"\nslug: "watermeter"\n'
+        for version in ("1.4.10", "1.4.10.1", "1.4.10.10", "1.4.11"):
+            config = update(config, version)
+            self.assertEqual(config, f'version: "{version}"\nslug: "watermeter"\n')
+
+    def test_no_rollback(self):
+        config = 'version: "1.4.10.2"\n'
+        for version in ("1.4.9.9", "1.4.10", "1.4.10.2"):
+            self.assertEqual(update(config, version), config)
+        with self.assertRaises(ValueError):
+            update(config, "develop")
+
+
 class ImageTagsTest(unittest.TestCase):
     def test_release(self):
         self.assertEqual(plan("release", "v1.4.6", set()), ["1.4.6", "1.4", "1"])
