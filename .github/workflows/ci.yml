@@ -8,6 +8,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
   packages: write
 
 jobs:
@@ -121,9 +122,11 @@ jobs:
         with:
           ref: main
           path: addon
+          token: ${{ secrets.ADDON_PR_TOKEN || github.token }}
 
       - name: Update Home Assistant after publication
         if: steps.release.outputs.version
         uses: ./addon/.github/actions/update-addon
         env:
+          GH_TOKEN: ${{ secrets.ADDON_PR_TOKEN || github.token }}
           VERSION: ${{ steps.release.outputs.version }}

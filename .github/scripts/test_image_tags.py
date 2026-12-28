@@ -19,6 +19,13 @@ class AddonTest(unittest.TestCase):
             config = update(config, version)
             self.assertEqual(config, f'version: "{version}"\nslug: "watermeter"\n')
 
+    def test_pending_release(self):
+        main = 'version: "1.4.7"'
+        pending = 'version: "1.4.7.2"'
+        self.assertEqual(update(main, "1.4.7.1", pending), main)
+        self.assertEqual(update(main, "1.4.7.2", pending), pending)
+        self.assertEqual(update(main, "1.4.8", pending), 'version: "1.4.8"')
+
     def test_no_rollback(self):
         config = 'version: "1.4.10.2"\n'
         for version in ("1.4.9.9", "1.4.10", "1.4.10.2"):

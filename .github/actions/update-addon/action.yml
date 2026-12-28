@@ -1,15 +1,37 @@
 name: Update Home Assistant
-description: Commit a newer published VERSION to main
+description: Propose the latest published add-on version for auto-merge
 runs:
   using: composite
   steps:
     - shell: bash
       working-directory: addon
       run: |
-        python3 .github/scripts/update-addon.py "$VERSION"
-        if ! git diff --quiet -- config.yml; then
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Update Home Assistant add-on to $VERSION" -- config.yml
-          git push origin HEAD:main
+        branch=automation/home-assistant-version
+        ref="refs/heads/$branch"
+        previous=$(git ls-remote origin "$ref" | cut -f1)
+        title="Update Home Assistant add-on to $VERSION"
+        pending=()
+
+        # Keep one pending PR, even if another release arrives before CI finishes.
+        if [[ -n "$previous" ]]; then
+          git fetch --no-tags origin "$ref"
+          git show "$previous:config.yml" > "$RUNNER_TEMP/pending.yml"
+          pending=("$RUNNER_TEMP/pending.yml")
         fi
+        python3 .github/scripts/update-addon.py "$VERSION" "${pending[@]}"
+        if git diff --quiet -- config.yml; then
+          exit 0
+        fi
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git commit -m "$title" -- config.yml
+        git push --force-with-lease="$ref:$previous" origin "HEAD:$ref"
+
+        pr=$(gh pr list --base main --head "$branch" --state open --json url --jq '.[0].url // empty')
+        if [[ -z "$pr" ]]; then
+          pr=$(gh pr create --base main --head "$branch" --title "$title" \
+            --body "Track the published image version in config.yml.")
+        else
+          gh pr edit "$pr" --title "$title"
+        fi
+        gh pr merge "$pr" --auto --merge --match-head-commit "$(git rev-parse HEAD)"
