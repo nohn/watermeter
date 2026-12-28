@@ -1,3 +1,6 @@
+# 2026-12-28 v1.4.9
+- Dummy release to test HA Addon bumping
+
 # 2026-12-28 v1.4.8
 - Bump HA addon version on upstream version release
 
