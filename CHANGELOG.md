@@ -1,4 +1,4 @@
-# 2027-XX-XX v1.4.x
+# 2026-12-28 v1.4.5
 - Improve Github Actions build speed
 - Auto rebuild container images on fixed CVEs in base image
 - Fix: ImageMagick 7 also inverts alpha by default, making opaque digits transparent.
