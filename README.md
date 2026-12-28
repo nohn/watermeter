@@ -4,7 +4,9 @@ Reads analog water meters and provides a web service that returns the read value
 
 Turns ![Watermeter](doc/watermeter.jpg) into ```820.5745``` so it can become ![Grafana Screenshot](doc/grafana.png).
 
-[![CI](https://github.com/nohn/watermeter/workflows/CI/badge.svg)](https://github.com/nohn/watermeter/actions/workflows/ci.yml?query=branch%3Amain) [![Docker Hub Pulls](https://img.shields.io/docker/pulls/nohn/watermeter?label=docker%20hub%20pulls)](https://hub.docker.com/r/nohn/watermeter/tags?page=1&ordering=last_updated)
+[![CI](https://github.com/nohn/watermeter/workflows/CI/badge.svg)](https://github.com/nohn/watermeter/actions/workflows/ci.yml?query=branch%3Amain)
+[![Docker Hub Pulls](https://img.shields.io/docker/pulls/nohn/watermeter?label=docker%20hub%20pulls)](https://hub.docker.com/r/nohn/watermeter/tags?page=1&ordering=last_updated)
+[![GHCR Downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fghcr-badge.elias.eu.org%2Fapi%2Fnohn%2Fwatermeter%2Fwatermeter&query=downloadCount&label=GHCR%20downloads&color=blue)](https://github.com/nohn/watermeter/pkgs/container/watermeter)
 
 Please note, that this is not able to read 7-segment-displays. If you are using Home Assistant and want to read 7-segment-displays, you may want to take a look at the [native 7 segments integration](https://www.home-assistant.io/integrations/seven_segments/).
 
@@ -30,6 +32,8 @@ services:
 ```
 
 Save this configuration as `compose.yml` and start it with `podman-compose up -d`.
+
+To pull from GitHub Container Registry, use `ghcr.io/nohn/watermeter:latest` as the image in the same Compose file.
 
 #### As Home Assistant App (Addon)
 
