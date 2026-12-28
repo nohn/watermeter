@@ -57,4 +57,6 @@ COPY LICENSE README.md ./
 RUN php /usr/src/watermeter/public/index.php | grep 1189.3858
 
 WORKDIR /usr/src/watermeter/public
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
+ENTRYPOINT ["/usr/local/bin/docker-entrypoint.sh"]
 CMD [ "php", "-S", "0.0.0.0:3000" ]

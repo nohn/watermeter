@@ -3,6 +3,7 @@ name: CI
 on:
   push:
     branches: [ main, v1.4 ]
+    tags: [ 'v[0-9]+.[0-9]+.[0-9]+' ]
   pull_request:
 
 permissions:
@@ -12,9 +13,14 @@ permissions:
 jobs:
   docker-build:
     runs-on: ubuntu-latest
+    concurrency:
+      group: ${{ github.ref_type == 'tag' && 'watermeter-release' || github.run_id }}
+      cancel-in-progress: false
     steps:
       - name: Pull Code
         uses: actions/checkout@v3
+      - name: Test release and security tag selection
+        run: python3 .github/scripts/test_image_tags.py
       - name: Set up QEMU
         uses: docker/setup-qemu-action@v2
       - name: Set up Docker Buildx
@@ -62,7 +68,7 @@ jobs:
             type=ref,event=pr
             type=semver,pattern={{version}}
       - name: Login to DockerHub
-        if: github.event_name != 'pull_request'
+        if: github.event_name == 'push' && github.repository == 'nohn/watermeter'
         uses: docker/login-action@v2
         with:
           username: ${{ secrets.DOCKER_USERNAME }}
@@ -74,8 +80,14 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Push to Docker Hub and GHCR (latest)
-        if: github.ref == 'refs/heads/v1.4' && github.repository == 'nohn/watermeter' && github.event_name != 'pull_request'
+      - name: Plan immutable release tags
+        if: github.ref_type == 'tag' && github.repository == 'nohn/watermeter'
+        id: release
+        run: |
+          sudo apt-get install -y skopeo
+          python3 .github/scripts/image-tags.py release "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+      - name: Push to Docker Hub and GHCR (stable or release)
+        if: (github.ref == 'refs/heads/v1.4' || github.ref_type == 'tag') && github.repository == 'nohn/watermeter' && github.event_name != 'pull_request'
         uses: docker/build-push-action@v7
         with:
           context: .
@@ -85,9 +97,7 @@ jobs:
           build-args: DEPENDENCY_DATE=${{ steps.deps.outputs.date }}
           cache-from: type=gha,scope=image
           cache-to: type=gha,scope=image,mode=max
-          tags: |
-            nohn/watermeter:latest
-            ghcr.io/nohn/watermeter:latest
+          tags: ${{ steps.release.outputs.tags || 'nohn/watermeter:latest,ghcr.io/nohn/watermeter:latest' }}
           labels: ${{ steps.meta.outputs.labels }}
       - name: Push to Docker Hub and GHCR (develop)
         if: github.ref == 'refs/heads/main' && github.repository == 'nohn/watermeter' && github.event_name != 'pull_request'

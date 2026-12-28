@@ -35,9 +35,21 @@ Save this configuration as `compose.yml` and start it with `podman-compose up -d
 
 To pull from GitHub Container Registry, use `ghcr.io/nohn/watermeter:latest` as the image in the same Compose file.
 
+#### Choosing a container tag
+
+Both registries use the same tags. For example, a Git release named `v1.4.6` publishes
+the container tag `1.4.6`. Stable security rebuilds use the same source with refreshed
+dependencies and add a fourth number, starting at `1.4.6.1`.
+The workflows never reuse those exact tags. If you pin one, update it to receive fixes.
+
+Use `1.4` or `1` to follow releases and security rebuilds within that series.
+`latest` follows the stable `v1.4` branch and its security rebuilds.
+`develop` follows `main`.
+
 #### As Home Assistant App (Addon)
 
 This can also be installed as [Home Assistant Addon](https://github.com/nohn/watermeter).
+The add-on stores the configuration and last meter reading in Home Assistant’s persistent `/data` directory. Before upgrading from an older version, save your settings and last reading so you can restore them after the upgrade.
 
 #### Building locally
 
