@@ -33,8 +33,8 @@ def plan(mode, release, existing):
     elif mode != "release":
         raise ValueError(f"Unknown mode {mode}")
 
-    tags = [name, "v" + name]
-    if existing.intersection(tags):
+    tags = [name]
+    if name in existing:
         raise SystemExit(f"Refusing to overwrite published release {release}")
 
     # A late release on an older line must not roll back a newer alias.

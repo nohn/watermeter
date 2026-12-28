@@ -11,20 +11,19 @@ plan = script["plan"]
 
 class ImageTagsTest(unittest.TestCase):
     def test_release(self):
-        self.assertEqual(plan("release", "v1.4.6", set()), ["1.4.6", "v1.4.6", "1.4", "1"])
+        self.assertEqual(plan("release", "v1.4.6", set()), ["1.4.6", "1.4", "1"])
 
     def test_immutable_release(self):
-        for tag in ("v1.4.6", "1.4.6"):
-            with self.assertRaises(SystemExit):
-                plan("release", "v1.4.6", {tag})
+        with self.assertRaises(SystemExit):
+            plan("release", "v1.4.6", {"1.4.6"})
 
     def test_new_release_restarts_counter(self):
         tags = plan("security", "v1.4.6", {"1.4.5.9", "1.4.6", "develop"})
-        self.assertEqual(tags, ["1.4.6.1", "v1.4.6.1", "1.4", "latest", "1"])
+        self.assertEqual(tags, ["1.4.6.1", "1.4", "latest", "1"])
 
     def test_late_release_preserves_aliases(self):
         for newer in ("1.4.7", "v1.4.7.1", "1.4.6.1"):
-            self.assertEqual(plan("release", "v1.4.6", {newer}), ["1.4.6", "v1.4.6"])
+            self.assertEqual(plan("release", "v1.4.6", {newer}), ["1.4.6"])
 
     def test_registry_union(self):
         out = io.StringIO()
@@ -33,8 +32,9 @@ class ImageTagsTest(unittest.TestCase):
             with patch("sys.argv", ["image-tags.py", "security", "v1.4.6"]):
                 script["main"]()
         self.assertNotIn(":latest", out.getvalue())
+        self.assertNotIn("watermeter:v", out.getvalue())
         for registry in ("docker.io", "ghcr.io"):
-            self.assertIn(f"{registry}/nohn/watermeter:v1.4.6.11\n", out.getvalue())
+            self.assertIn(f"{registry}/nohn/watermeter:1.4.6.11\n", out.getvalue())
 
     def test_stable_source(self):
         with patch("subprocess.check_output", return_value="v1.4.9\nv1.4.10\nv1.4.11-rc1\n"):

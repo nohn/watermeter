@@ -38,8 +38,8 @@ To pull from GitHub Container Registry, use `ghcr.io/nohn/watermeter:latest` as 
 #### Choosing a container tag
 
 Both registries use the same tags. For example, a Git release named `v1.4.6` publishes
-`1.4.6` and `v1.4.6`. Stable security rebuilds use the same source with refreshed
-dependencies and add a fourth number, starting at `1.4.6.1` (also `v1.4.6.1`).
+the container tag `1.4.6`. Stable security rebuilds use the same source with refreshed
+dependencies and add a fourth number, starting at `1.4.6.1`.
 The workflows never reuse those exact tags. If you pin one, update it to receive fixes.
 
 Use `1.4` or `1` to follow releases and security rebuilds within that series.
