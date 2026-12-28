@@ -1,4 +1,4 @@
-# 2026-12-xx v1.4.6
+# 2026-12-28 v1.4.6
 - Merge @aitrus22 Home Assistant Addon configuration persistence
 - Tag version builds on GHRC and Docker Hub
 
