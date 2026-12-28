@@ -38,6 +38,7 @@ To pull from GitHub Container Registry, use `ghcr.io/nohn/watermeter:latest` as 
 #### As Home Assistant App (Addon)
 
 This can also be installed as [Home Assistant Addon](https://github.com/nohn/watermeter).
+The add-on stores the configuration and last meter reading in Home Assistant’s persistent `/data` directory. Before upgrading from an older version, save your settings and last reading so you can restore them after the upgrade.
 
 #### Building locally
 
