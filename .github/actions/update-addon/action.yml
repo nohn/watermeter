@@ -1,0 +1,15 @@
+name: Update Home Assistant
+description: Commit a newer published VERSION to main
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      working-directory: addon
+      run: |
+        python3 .github/scripts/update-addon.py "$VERSION"
+        if ! git diff --quiet -- config.yml; then
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update Home Assistant add-on to $VERSION" -- config.yml
+          git push origin HEAD:main
+        fi
