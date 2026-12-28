@@ -1,6 +1,6 @@
 name: "watermeter"
 description: "Reads analog water (+ electricity, gas, ...) meters and provides a web service that returns the read value as decimal."
-version: "1.4.8"
+version: "1.4.9"
 image: "ghcr.io/nohn/watermeter"
 slug: "watermeter"
 init: false
