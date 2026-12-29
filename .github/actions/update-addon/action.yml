@@ -19,18 +19,18 @@ runs:
           pending=("$RUNNER_TEMP/pending.yml")
         fi
         python3 .github/scripts/update-addon.py "$VERSION" "${pending[@]}"
-        if git diff --quiet -- config.yml; then
+        if git diff --quiet -- config.yml composer.json; then
           exit 0
         fi
         git config user.name "github-actions[bot]"
         git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-        git commit -m "$title" -- config.yml
+        git commit -m "$title" -- config.yml composer.json
         git push --force-with-lease="$ref:$previous" origin "HEAD:$ref"
 
         pr=$(gh pr list --base main --head "$branch" --state open --json url --jq '.[0].url // empty')
         if [[ -z "$pr" ]]; then
           pr=$(gh pr create --base main --head "$branch" --title "$title" \
-            --body "Track the published image version in config.yml.")
+            --body "Track the published image version in config.yml and composer.json.")
         else
           gh pr edit "$pr" --title "$title"
         fi

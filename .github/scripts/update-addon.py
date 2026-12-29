@@ -1,5 +1,6 @@
 """Advance the Home Assistant add-on to a published image version."""
 
+import json
 import re
 import sys
 from pathlib import Path
@@ -26,4 +27,12 @@ def update(config, version, pending=None):
 if __name__ == "__main__":
     pending = Path(sys.argv[2]).read_text() if len(sys.argv) == 3 else None
     path = Path("config.yml")
-    path.write_text(update(path.read_text(), sys.argv[1], pending))
+    config = path.read_text()
+    version = sys.argv[1]
+    updated = update(config, version, pending)
+    if updated != config:
+        composer = Path("composer.json")
+        manifest = json.loads(composer.read_text())
+        manifest["version"] = version
+        composer.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+        path.write_text(updated)
