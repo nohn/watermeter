@@ -2,6 +2,7 @@
 - Audit resolved Composer dependencies in test and production builds
 - Use official Composer 2 and run dependency and test steps as ubuntu
 - Bump compooser package version on version release
+- Autotest Home Assistant App in CI
 
 # 2026-12-28 v1.4.9
 - Dummy release to test HA Addon bumping
