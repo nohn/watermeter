@@ -77,6 +77,10 @@ or see debug information at
 
     http://watermeter:3000/?debug
 
+## Need support?
+
+[Ask your question in this community thread](https://community.home-assistant.io/t/turning-analog-water-meters-into-a-home-assistant-sensor/282612).
+
 ## How to contribute
 
 ### Contributing
