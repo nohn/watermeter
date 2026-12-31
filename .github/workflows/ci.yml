@@ -46,8 +46,11 @@ jobs:
           tags: nohn/watermeter:latest
           build-args: DEPENDENCY_DATE=${{ steps.deps.outputs.date }}
           cache-from: type=gha,scope=image
-      - name: Run Smoke Test
-        run: docker run nohn/watermeter:latest php /usr/src/watermeter/public/index.php | grep 1189.3858
+      - name: Test standalone container and Home Assistant App startup and persistence
+        env:
+          CONTAINER_RUNTIME: docker
+          WATERMETER_TEST_IMAGE: nohn/watermeter:latest
+        run: ./tests/test-home-assistant.sh
       - name: Docker buildx (no push)
         if: github.event_name == 'pull_request'
         uses: docker/build-push-action@v7
